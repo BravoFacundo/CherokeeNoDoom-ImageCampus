@@ -11,7 +11,6 @@ public class ProjectileBehaviour : MonoBehaviour
     public float checkDistance = 2.5f;
 
     [Header("Data")]
-    [SerializeField] List<Collider> ignoredColliders = new();
     RaycastHit[] hits;
     List<RaycastHit> newHits = new();
 
@@ -30,7 +29,7 @@ public class ProjectileBehaviour : MonoBehaviour
     private Vector3 lastPos;
     private Vector3 currentPosition;
     private Vector3 currentVelocity;
-    private bool confirmKill;
+    private bool hasHit;
 
     private void Awake() => colliderObj.SetActive(false);
     private void Start() => initialPos = lastPos = transform.position;
@@ -38,6 +37,8 @@ public class ProjectileBehaviour : MonoBehaviour
 
     private void ColisionDetection()
     {
+        if (hasHit) return;
+
         currentPosition = transform.position;
         currentVelocity = rb.velocity;
 
@@ -52,6 +53,7 @@ public class ProjectileBehaviour : MonoBehaviour
             foreach (RaycastHit hit in newHits)
             {
                 hitData = hit.transform.GetComponent<EnemyHitData>();
+                if (hitData.dataTexture == null || hitData.spriteRenderer.sprite == null) continue;
 
                 Texture2D dataTexture = hitData.dataTexture;
                 Texture2D animTexture = hitData.spriteRenderer.sprite.texture;
@@ -59,8 +61,8 @@ public class ProjectileBehaviour : MonoBehaviour
                 Color dataPixelColor = GetPixelFromTextureCoord(hit, dataTexture);
                 Color hitPixelColor = GetPixelFromTextureCoord(hit, animTexture);
 
-                if (dataPixelColor.a > GameConstants.ALPHA_THRESHOLD) StartCoroutine(KillEnemy(2, hit));
-                else if (hitPixelColor.a > GameConstants.ALPHA_THRESHOLD) StartCoroutine(KillEnemy(1, hit));
+                if (dataPixelColor.a > GameConstants.ALPHA_THRESHOLD) HitEnemy(2, hit);
+                else if (hitPixelColor.a > GameConstants.ALPHA_THRESHOLD) HitEnemy(1, hit);
 
                 break;
             }
@@ -79,60 +81,37 @@ public class ProjectileBehaviour : MonoBehaviour
         return texture.GetPixel(uvX, uvY);
     }
 
-    private IEnumerator KillEnemy(float damage, RaycastHit hit)
+    private void HitEnemy(float damageMultiplier, RaycastHit hit)
     {
-        //AddCollidersAndSortByDistance(hit);
-        //IgnoreColliders();
+        // Stop checking right away so only one hit is processed
+        hasHit = true;
 
-        yield return new WaitForEndOfFrame();
+        transform.position = hit.point;
+        rb.isKinematic = true;
 
-        if (!confirmKill)
+        // Skip damage if the enemy is gone or already dead, but always destroy the arrow
+        Enemy enemy = hitData.enemyScript;
+        if (enemy != null && enemy.health > 0)
         {
-            confirmKill = true;
-            
-            transform.position = hit.point;
-            rb.isKinematic = true;
+            float damage = shootDamage * damageMultiplier;
+            if (damageMultiplier == 1) playerHUD.NormalHit(); else playerHUD.CriticalHit();
+            if (enemy.health - damage <= 0) playerHUD.KillHit();
+            enemy.EnemyDamage(damage);
+        }
 
-            var enemyHitData = hit.transform.GetComponent<EnemyHitData>();
-            var currentHealth = enemyHitData.enemyScript.health - shootDamage * damage;
-            if (damage == 1) playerHUD.NormalHit(); else playerHUD.CriticalHit();
-            if (currentHealth <= 0) playerHUD.KillHit();            
-            enemyHitData.enemyScript.EnemyDamage(shootDamage * damage);            
+        StartCoroutine(DestroyProjectile());
+    }
 
-            yield return new WaitForSeconds(0.2f);
-            
-            Destroy(particlesObj, 7f);
+    private IEnumerator DestroyProjectile()
+    {
+        yield return new WaitForSeconds(0.2f);
+
+        // Detach particles so they finish playing after the arrow is gone
+        if (particlesObj != null)
+        {
             particlesObj.transform.parent = null;
-            
-            Destroy(gameObject);
+            Destroy(particlesObj, 7f);
         }
+        Destroy(gameObject);
     }
-
-    private void AddCollidersAndSortByDistance(RaycastHit hit)
-    {
-        if (!ignoredColliders.Contains(hit.collider))
-        {
-            ignoredColliders.Add(hit.collider);
-        }
-
-        /*
-        if (!ignoredColliders.Contains(hit.collider))
-        {
-            ignoredColliders.Add(hit.collider);
-
-            ignoredColliders.Sort((a, b) =>
-                Vector3.Distance(initialPos, a.transform.position)
-                .CompareTo(Vector3.Distance(initialPos, b.transform.position))
-            );
-        } 
-        */
-    }
-    private void IgnoreColliders()
-    {
-        foreach (Collider ignoredCollider in ignoredColliders)
-        {
-            Physics.IgnoreCollision(colliderObj.GetComponent<Collider>(), ignoredCollider, false);
-        }
-    }
-
 }

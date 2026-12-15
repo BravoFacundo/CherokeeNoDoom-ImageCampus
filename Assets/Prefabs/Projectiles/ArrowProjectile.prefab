@@ -65,7 +65,7 @@ MonoBehaviour:
   rb: {fileID: 7695209710422396911}
   colliderObj: {fileID: 6631314502022447969}
   modelObj: {fileID: 8268602799912553284}
-  particlesObj: {fileID: 0}
+  particlesObj: {fileID: 3692690381409031968}
   hitData: {fileID: 0}
   playerHUD: {fileID: 0}
 --- !u!23 &6317645255059490203

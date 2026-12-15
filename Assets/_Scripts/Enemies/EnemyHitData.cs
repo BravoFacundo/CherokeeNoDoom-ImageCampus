@@ -11,12 +11,12 @@ public class EnemyHitData : MonoBehaviour
     public MeshRenderer meshRenderer;
     public Texture2D dataTexture;
 
-    void Start()
+    void Awake()
     {
-        if (enemyTransform == null) enemyTransform = GetComponentInParent<Enemy>().transform;
+        if (enemyScript == null) enemyScript = GetComponentInParent<Enemy>();
+        if (enemyTransform == null) enemyTransform = enemyScript.transform;
         if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        if (meshRenderer == null) meshRenderer.GetComponent<MeshRenderer>();
-        if (enemyScript == null) enemyScript.GetComponent<Enemy>();
+        if (meshRenderer == null) meshRenderer = GetComponent<MeshRenderer>();
         if (dataTexture == null) dataTexture = enemyTransform.GetComponentInChildren<CustomBillboardRenderer>().dataTexture;
     }
 }
