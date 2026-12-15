@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cef02a26ffff794e8866628a2f39c15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hasDebugCollider: 1
+  hasDebugCollider: 0
   maxRotationX: 10
   dataTextureMaterial: {fileID: 2100000, guid: b01a305fda5ffc643b00204a5141bfff, type: 2}
   dataTexture: {fileID: 0}
@@ -114,7 +114,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   agent: {fileID: 0}
-  enemyAnimator: {fileID: 0}
+  enemyAnimator: {fileID: 1082458390559807605}
   target: {fileID: 0}
 --- !u!195 &8491071252282823908
 NavMeshAgent:
@@ -437,7 +437,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 647fee1eb4dd418b8ff943d13255cb9e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

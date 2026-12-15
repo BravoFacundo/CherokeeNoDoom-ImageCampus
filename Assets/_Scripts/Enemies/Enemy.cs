@@ -38,10 +38,16 @@ public class Enemy : MonoBehaviour
     [SerializeField] Transform target;
 
     private float elapsedTime = 0f;
+    private bool lookTestMode;
 
     private void Awake()
     {
-        if (target == null) target = GameObject.FindGameObjectWithTag("Player").transform;
+        // Enemies placed in the scene can wake up before the player is spawned
+        if (target == null)
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) target = player.transform;
+        }
 
         agent = GetComponent<NavMeshAgent>();       
     }
@@ -51,8 +57,31 @@ public class Enemy : MonoBehaviour
         agent.speed = speed;
     }
 
+    // Look test: stays in place running, never chases or attacks
+    public void EnableLookTest()
+    {
+        lookTestMode = true;
+        if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
+        if (enemyAnimator != null) StartCoroutine(nameof(LookTestAnimations));
+    }
+
+    // Look test: alternate idle and run so every animation can be reviewed
+    private IEnumerator LookTestAnimations()
+    {
+        bool running = true;
+        while (lookTestMode)
+        {
+            enemyAnimator.SetBool("Idle", !running);
+            enemyAnimator.SetBool("Run", running);
+            yield return new WaitForSeconds(3f);
+            running = !running;
+        }
+    }
+
     private void Update()
     {
+        if (lookTestMode || target == null) return;
+
         StateMachine();
         ControlSpeed();
     }

@@ -157,7 +157,9 @@ TextureImporter:
     indices: 
     edges: []
     weights: []
-    secondaryTextures: []
+    secondaryTextures:
+    - name: _StylizedTex
+      texture: {fileID: 2800000, guid: db1515ce941f4f4abf5e544fb67b9e62, type: 3}
     nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0

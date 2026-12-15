@@ -143,6 +143,14 @@ MonoBehaviour:
   - {fileID: 6833634844935715456}
   enemyPrefab: {fileID: 8291967232731701621, guid: 0f27a800ace609c41969cfd4c10b8188, type: 3}
   playerHUD: {fileID: 0}
+  lookTestMode: 1
+  lookTestPrefabs:
+  - {fileID: 8291967232731701621, guid: 0f27a800ace609c41969cfd4c10b8188, type: 3}
+  - {fileID: 2856341087432523673, guid: 25c5efacd2a2fa240a42afd66786b036, type: 3}
+  - {fileID: 3491676884607587049, guid: 379642a5972e5ee458561a31254271e6, type: 3}
+  - {fileID: 1218982484435849877, guid: 4bf559a6b77878d4798548ed078c6136, type: 3}
+  lookTestDistance: 6
+  lookTestSpacing: 3
 --- !u!1 &3515042892607501261
 GameObject:
   m_ObjectHideFlags: 0

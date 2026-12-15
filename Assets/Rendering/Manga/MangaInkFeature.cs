@@ -17,9 +17,33 @@ public class MangaInkFeature : ScriptableRendererFeature
         [Tooltip("Relative depth jump needed to draw a line (silhouettes)")]
         [Range(0.001f, 0.5f)] public float depthThreshold = 0.05f;
 
-        [Header("Normal Edges")]
-        [Tooltip("Normal difference needed to draw a line (creases)")]
-        [Range(0.01f, 2f)] public float normalThreshold = 0.5f;
+        [Header("Crease Edges")]
+        [Tooltip("Minimum angle between faces to draw a line. Higher hides low poly facets")]
+        [Range(10f, 120f)] public float creaseAngle = 60f;
+
+        [Header("Tone")]
+        [Tooltip("How much colors are flattened into luminance steps")]
+        [Range(0f, 1f)] public float toneStrength = 0f;
+        [Range(2, 6)] public int toneSteps = 3;
+
+        [Header("Halftone")]
+        [Tooltip("Luminance below which dots start to appear")]
+        [Range(0f, 1f)] public float halftoneStart = 0.35f;
+        [Tooltip("Dot cell size in screen pixels")]
+        [Range(2f, 16f)] public float halftoneSize = 5f;
+        [Tooltip("Color multiplier inside the dots")]
+        [Range(0f, 1f)] public float halftoneDarken = 1f;
+
+        [Header("Detail Lines")]
+        [Tooltip("Luminance contrast needed to draw a line inside textures and sprites")]
+        [Range(0.01f, 1f)] public float detailThreshold = 0.3f;
+        [Range(0f, 1f)] public float detailStrength = 0f;
+
+        [Header("Lighting")]
+        [Tooltip("0: lit areas keep the exact texture color. 1: tinted by the sun color")]
+        [Range(0f, 1f)] public float lightColorInfluence = 0.2f;
+        [Tooltip("Sky ambient light added to every surface (URP/Lit uses 1)")]
+        [Range(0f, 2f)] public float ambientStrength = 1f;
 
         [Header("Distance Fade")]
         public float fadeStart = 40f;
@@ -31,6 +55,11 @@ public class MangaInkFeature : ScriptableRendererFeature
 
     [Header("Settings")]
     [SerializeField] Settings settings = new();
+
+    static readonly int GlobalInkColorId = Shader.PropertyToID("_MangaInkColor");
+    static readonly int GlobalInkThicknessId = Shader.PropertyToID("_MangaInkThickness");
+    static readonly int GlobalLightColorInfluenceId = Shader.PropertyToID("_MangaLightColorInfluence");
+    static readonly int GlobalAmbientStrengthId = Shader.PropertyToID("_MangaAmbientStrength");
 
     Material material;
     MangaInkPass pass;
@@ -47,6 +76,12 @@ public class MangaInkFeature : ScriptableRendererFeature
         if (cameraType == CameraType.Preview || cameraType == CameraType.Reflection) return;
 
         if (material == null) material = CoreUtils.CreateEngineMaterial(inkShader);
+
+        // Shared with sprite and UI shaders so every outline matches
+        Shader.SetGlobalColor(GlobalInkColorId, settings.inkColor);
+        Shader.SetGlobalFloat(GlobalInkThicknessId, settings.thickness);
+        Shader.SetGlobalFloat(GlobalLightColorInfluenceId, settings.lightColorInfluence);
+        Shader.SetGlobalFloat(GlobalAmbientStrengthId, settings.ambientStrength);
 
         pass.Setup(material, settings);
         pass.ConfigureInput(ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Normal);
@@ -69,8 +104,11 @@ public class MangaInkFeature : ScriptableRendererFeature
         static readonly int InkColorId = Shader.PropertyToID("_InkColor");
         static readonly int ThicknessId = Shader.PropertyToID("_Thickness");
         static readonly int DepthThresholdId = Shader.PropertyToID("_DepthThreshold");
-        static readonly int NormalThresholdId = Shader.PropertyToID("_NormalThreshold");
+        static readonly int CreaseCosId = Shader.PropertyToID("_CreaseCos");
         static readonly int FadeParamsId = Shader.PropertyToID("_FadeParams");
+        static readonly int ToneParamsId = Shader.PropertyToID("_ToneParams");
+        static readonly int HalftoneParamsId = Shader.PropertyToID("_HalftoneParams");
+        static readonly int DetailParamsId = Shader.PropertyToID("_DetailParams");
 
         readonly ProfilingSampler sampler = new("MangaInk");
         Material material;
@@ -102,7 +140,10 @@ public class MangaInkFeature : ScriptableRendererFeature
             material.SetColor(InkColorId, settings.inkColor);
             material.SetFloat(ThicknessId, settings.thickness);
             material.SetFloat(DepthThresholdId, settings.depthThreshold);
-            material.SetFloat(NormalThresholdId, settings.normalThreshold);
+            material.SetFloat(CreaseCosId, Mathf.Cos(settings.creaseAngle * Mathf.Deg2Rad));
+            material.SetVector(ToneParamsId, new Vector4(settings.toneStrength, settings.toneSteps));
+            material.SetVector(HalftoneParamsId, new Vector4(settings.halftoneStart, settings.halftoneSize, settings.halftoneDarken));
+            material.SetVector(DetailParamsId, new Vector4(settings.detailThreshold, settings.detailStrength));
             material.SetVector(FadeParamsId, new Vector4(settings.fadeStart, Mathf.Max(settings.fadeEnd, settings.fadeStart + 0.01f)));
 
             var cmd = CommandBufferPool.Get();
