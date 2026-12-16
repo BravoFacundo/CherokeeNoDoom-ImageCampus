@@ -47677,6 +47677,7 @@ GameObject:
   - component: {fileID: 1924501307}
   - component: {fileID: 1924501309}
   - component: {fileID: 1924501308}
+  - component: {fileID: 7310442501}
   m_Layer: 4
   m_Name: WaterPlane
   m_TagString: Untagged
@@ -47693,7 +47694,7 @@ Transform:
   m_GameObject: {fileID: 1924501306}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 22.0532, y: 0.8, z: 42.0329}
+  m_LocalPosition: {x: 22.0532, y: 1.2, z: 42.0329}
   m_LocalScale: {x: 45.268066, y: 0.8, z: 23.485886}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -47719,7 +47720,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 63fc9f1a8d499604e92479d4e2f0585f, type: 2}
+  - {fileID: 2100000, guid: d2904bf808e54a8fa87a91442df87f82, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -53244,6 +53245,221 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &7310442201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7310442202}
+  - component: {fileID: 7310442203}
+  m_Layer: 0
+  m_Name: GrassField
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7310442202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310442201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7310442203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310442201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 584c78a23a4f4bbb8c20cf0eb622e5b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  terrain: {fileID: 453848027}
+  grassLayer: -1
+  layerKeyword: grass
+  minLayerWeight: 0.5
+  areaSize: {x: 250, y: 250}
+  density: 4
+  minUpNormal: 0.7
+  seed: 1
+  grassMaterial: {fileID: 2100000, guid: abda2742260a4496aef9251417beb326, type: 2}
+  bladeWidth: 0.6
+  bladeHeight: 0.45
+  scaleRange: {x: 0.7, y: 1.3}
+  shrinkStart: 30
+  shrinkEnd: 45
+  thinDistance: 25
+  farDensity: 0.5
+  cellSize: 8
+  playerRadius: 0.8
+  instanceCount: 192314
+--- !u!1 &7310442301
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7310442302}
+  - component: {fileID: 7310442303}
+  m_Layer: 0
+  m_Name: RockField
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7310442302
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310442301}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7310442303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310442301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d4cd81831af475b977ba509778b1cf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  terrain: {fileID: 453848027}
+  onLayers: 
+  minLayerWeight: 0.5
+  areaSize: {x: 250, y: 250}
+  density: 0.03
+  minUpNormal: 0.6
+  seed: 1
+  rockMaterial: {fileID: 2100000, guid: 9ca3752c75f6475988060fb11b7dc285, type: 2}
+  prefabs:
+  - {fileID: 8419533118576307900, guid: 800699c08cab2174489531217ace3063, type: 3}
+  - {fileID: 100000, guid: dbfbbcbee03629c41bd1cd382f27ec05, type: 3}
+  meshes: []
+  scaleRange: {x: 0.4, y: 1.2}
+  sink: 0.25
+  alignToGround: 0.6
+  drawDistance: 80
+  cellSize: 16
+  colorDetail: 0.2
+  brightness: 0.85
+  brightnessVariation: 0.15
+  instanceCount: 1875
+--- !u!1 &7310442401
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7310442402}
+  - component: {fileID: 7310442403}
+  m_Layer: 0
+  m_Name: GrassField_DrySand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7310442402
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310442401}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7310442403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310442401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 584c78a23a4f4bbb8c20cf0eb622e5b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  terrain: {fileID: 453848027}
+  grassLayer: -1
+  layerKeyword: sand
+  minLayerWeight: 0.6
+  areaSize: {x: 250, y: 250}
+  density: 0.01
+  minUpNormal: 0.7
+  seed: 7
+  grassMaterial: {fileID: 2100000, guid: b40166c3e56842d8a92dfa1e68603af4, type: 2}
+  bladeWidth: 0.6
+  bladeHeight: 0.55
+  scaleRange: {x: 0.6, y: 1.3}
+  shrinkStart: 30
+  shrinkEnd: 45
+  thinDistance: 25
+  farDensity: 0.5
+  cellSize: 8
+  playerRadius: 0.8
+  instanceCount: 77
+--- !u!114 &7310442501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1924501306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff5615214f6240a58ab368cec0c99132, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  depthBelow: 2
+  heightAbove: 0.5
+  rescanInterval: 1
+  trailInterval: 0.2
+  minSpeed: 0.5
+  contactRadius: 1
+  splashMaterial: {fileID: 0}
+  enterBurst: 20
+  dropletsPerMeter: 8
+  churnPerSecond: 10
+  dropletSize: {x: 0.06, y: 0.16}
+  dropletSpeed: {x: 1, y: 2.5}
 --- !u!1001 &478310069970239418
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54794,3 +55010,6 @@ SceneRoots:
   - {fileID: 478310069970239418}
   - {fileID: 7713400000000000002}
   - {fileID: 7713500000000000002}
+  - {fileID: 7310442202}
+  - {fileID: 7310442302}
+  - {fileID: 7310442402}
