@@ -22,6 +22,7 @@ Shader "Hidden/Manga/Ink"
             float _Thickness;
             float _DepthThreshold;
             float _CreaseCos; // cos of the minimum crease angle
+            float _CreaseDarken; // creases are a darker version of the color, not black
             float4 _FadeParams; // x: start, y: end
             float4 _ToneParams; // x: strength, y: steps
             float4 _HalftoneParams; // x: start luminance, y: dot size in pixels, z: darken
@@ -122,8 +123,9 @@ Shader "Hidden/Manga/Ink"
                     color.rgb = lerp(color.rgb, _InkColor.rgb, detailEdge * _InkColor.a);
                 }
 
-                // Geometric ink (silhouettes and creases) on top
-                float edge = max(depthEdge, normalEdge) * fade * _InkColor.a;
+                // Creases (inner edges): darker grey of the surface. Silhouettes: black ink.
+                color.rgb = lerp(color.rgb, color.rgb * _CreaseDarken, normalEdge * (1 - depthEdge) * fade);
+                float edge = depthEdge * fade * _InkColor.a;
                 color.rgb = lerp(color.rgb, _InkColor.rgb, edge);
                 return color;
             }

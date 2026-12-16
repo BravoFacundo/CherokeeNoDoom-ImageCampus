@@ -20,6 +20,19 @@ Shader "Manga/TerrainToon"
         _TextureDetail ("Texture Detail", Range(0, 1)) = 0.75
         _Vibrance ("Vibrance", Range(0, 1)) = 0.35
 
+        [Header(Hatching)]
+        _HatchSpacing ("Hatch Spacing (meters)", Range(0.02, 0.5)) = 0.08
+        _HatchStrength ("Hatch Strength", Range(0, 1)) = 0.45
+
+        _CastShadowGrey ("Cast Shadow Grey", Range(0, 1)) = 0.9
+        _CastShadowLine ("Cast Shadow Contour", Range(0, 1)) = 0.7
+
+        [Header(Texture)]
+        _TextureSize ("Texture Size (bigger = less repetition)", Range(0.25, 8)) = 1
+        _DetailFadeStart ("Detail Fade Start (m)", Float) = 12
+        _DetailFadeEnd ("Detail Fade End (m)", Float) = 45
+        _Brightness ("Brightness", Range(0.3, 1.5)) = 1
+
         [Header(Rim)]
         _RimColor ("Rim Color", Color) = (1, 1, 1, 1)
         _RimStrength ("Rim Strength", Range(0, 1)) = 0
@@ -47,6 +60,14 @@ Shader "Manga/TerrainToon"
         half _Vibrance;
         half4 _RimColor;
         half _RimStrength;
+        float _HatchSpacing;
+        half _HatchStrength;
+        float _TextureSize;
+        float _DetailFadeStart;
+        float _DetailFadeEnd;
+        half _Brightness;
+        half _CastShadowGrey;
+        half _CastShadowLine;
 
         struct Attributes
         {
@@ -89,27 +110,31 @@ Shader "Manga/TerrainToon"
             #pragma multi_compile_fog
 
             // Layer texture flattened toward its average color (highest mip)
-            half3 SampleLayer(TEXTURE2D_PARAM(tex, samp), float2 uv)
+            half3 SampleLayer(TEXTURE2D_PARAM(tex, samp), float2 uv, half detailAmount)
             {
                 half3 detail = SAMPLE_TEXTURE2D(tex, samp, uv).rgb;
                 half3 average = SAMPLE_TEXTURE2D_LOD(tex, samp, uv, 12).rgb;
-                return lerp(average, detail, _TextureDetail);
+                return lerp(average, detail, detailAmount);
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 half4 splat = SAMPLE_TEXTURE2D(_Control, sampler_Control, input.uv);
+
+                // far away the ground reads as plain color instead of texture
+                float distance = length(_WorldSpaceCameraPos - input.positionWS);
+                half detailAmount = _TextureDetail * (1 - saturate((distance - _DetailFadeStart) / max(_DetailFadeEnd - _DetailFadeStart, 0.01)));
                 half weight = max(dot(splat, 1.0), 0.0001);
 
                 half3 albedo = 0;
-                albedo += splat.r * SampleLayer(TEXTURE2D_ARGS(_Splat0, sampler_Splat0), input.uv * _Splat0_ST.xy + _Splat0_ST.zw);
-                albedo += splat.g * SampleLayer(TEXTURE2D_ARGS(_Splat1, sampler_Splat0), input.uv * _Splat1_ST.xy + _Splat1_ST.zw);
-                albedo += splat.b * SampleLayer(TEXTURE2D_ARGS(_Splat2, sampler_Splat0), input.uv * _Splat2_ST.xy + _Splat2_ST.zw);
-                albedo += splat.a * SampleLayer(TEXTURE2D_ARGS(_Splat3, sampler_Splat0), input.uv * _Splat3_ST.xy + _Splat3_ST.zw);
-                albedo /= weight;
+                albedo += splat.r * SampleLayer(TEXTURE2D_ARGS(_Splat0, sampler_Splat0), input.uv * _Splat0_ST.xy / _TextureSize + _Splat0_ST.zw, detailAmount);
+                albedo += splat.g * SampleLayer(TEXTURE2D_ARGS(_Splat1, sampler_Splat0), input.uv * _Splat1_ST.xy / _TextureSize + _Splat1_ST.zw, detailAmount);
+                albedo += splat.b * SampleLayer(TEXTURE2D_ARGS(_Splat2, sampler_Splat0), input.uv * _Splat2_ST.xy / _TextureSize + _Splat2_ST.zw, detailAmount);
+                albedo += splat.a * SampleLayer(TEXTURE2D_ARGS(_Splat3, sampler_Splat0), input.uv * _Splat3_ST.xy / _TextureSize + _Splat3_ST.zw, detailAmount);
+                albedo = albedo / weight * _Brightness;
 
                 half3 color = MangaToonShade(albedo, input.positionWS, normalize(input.normalWS),
-                    _ShadowColor.rgb, _ShadowVibrance, _ShadowThreshold, _ShadowSoftness, _RimColor.rgb, _RimStrength);
+                    _ShadowColor.rgb, _ShadowVibrance, _ShadowThreshold, _ShadowSoftness, _RimColor.rgb, _RimStrength, _HatchSpacing, _HatchStrength, _CastShadowGrey, _CastShadowLine);
 
                 color = MangaVibrance(color, _Vibrance);
                 color = MixFog(color, input.fogFactor);

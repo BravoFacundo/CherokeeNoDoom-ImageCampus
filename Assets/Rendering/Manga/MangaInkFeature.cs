@@ -20,6 +20,8 @@ public class MangaInkFeature : ScriptableRendererFeature
         [Header("Crease Edges")]
         [Tooltip("Minimum angle between faces to draw a line. Higher hides low poly facets")]
         [Range(10f, 120f)] public float creaseAngle = 60f;
+        [Tooltip("Inner edges are a darker version of the surface color (1 = invisible, 0 = black)")]
+        [Range(0f, 1f)] public float creaseDarken = 0.55f;
 
         [Header("Tone")]
         [Tooltip("How much colors are flattened into luminance steps")]
@@ -105,6 +107,7 @@ public class MangaInkFeature : ScriptableRendererFeature
         static readonly int ThicknessId = Shader.PropertyToID("_Thickness");
         static readonly int DepthThresholdId = Shader.PropertyToID("_DepthThreshold");
         static readonly int CreaseCosId = Shader.PropertyToID("_CreaseCos");
+        static readonly int CreaseDarkenId = Shader.PropertyToID("_CreaseDarken");
         static readonly int FadeParamsId = Shader.PropertyToID("_FadeParams");
         static readonly int ToneParamsId = Shader.PropertyToID("_ToneParams");
         static readonly int HalftoneParamsId = Shader.PropertyToID("_HalftoneParams");
@@ -141,6 +144,7 @@ public class MangaInkFeature : ScriptableRendererFeature
             material.SetFloat(ThicknessId, settings.thickness);
             material.SetFloat(DepthThresholdId, settings.depthThreshold);
             material.SetFloat(CreaseCosId, Mathf.Cos(settings.creaseAngle * Mathf.Deg2Rad));
+            material.SetFloat(CreaseDarkenId, settings.creaseDarken);
             material.SetVector(ToneParamsId, new Vector4(settings.toneStrength, settings.toneSteps));
             material.SetVector(HalftoneParamsId, new Vector4(settings.halftoneStart, settings.halftoneSize, settings.halftoneDarken));
             material.SetVector(DetailParamsId, new Vector4(settings.detailThreshold, settings.detailStrength));

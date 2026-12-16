@@ -6,7 +6,7 @@
 // -> spray highlights -> redraw drawn lines with a minimum width -> outer contour.
 // Works in texel space of the sprite texture, so it sticks to the drawing (no swimming).
 // Needs before including: TEXTURE2D(_MainTex) + SAMPLER(sampler_MainTex) and these properties:
-// _HighlightThreshold, _HighlightOnWhite, _HighlightLineLimit, _HighlightMaxV, _ToWhiteHue, _ToWhiteRange, _ToWhiteAmount, _KuwaharaRadius, _SkinRecolor, _InkMinWidth, _InkTaper, _InkDarkness, _SkinHue, _AccentHue, _AccentRange, _DeepenValue,
+// _MinLinePixels, _HighlightThreshold, _HighlightOnWhite, _HighlightLineLimit, _HighlightMaxV, _ToWhiteHue, _ToWhiteRange, _ToWhiteAmount, _KuwaharaRadius, _SkinRecolor, _InkMinWidth, _InkTaper, _InkDarkness, _SkinHue, _AccentHue, _AccentRange, _DeepenValue,
 // _ShadowStrength, _HatchSpacing, _HatchAngle, _HatchStrength, _HighlightStrength, _ContourWidth
 
 // texels per screen pixel (>= 1), set at the start of MangaStylizeSprite
@@ -193,7 +193,7 @@ void MS_Ink(float2 uv, float2 texel, out half coverage, out half3 inkColor, out 
 {
     // grow lines up to the minimum width (max line strength in a small disc), but
     // grow less where the stroke has little mass around: stroke tips stay pointed
-    float r = max(_InkMinWidth * 0.5, 0.75 * MS_PixelScale);
+    float r = max(_InkMinWidth * 0.5, 0.5 * _MinLinePixels * MS_PixelScale);
     half center = MS_LineStrength(uv, texel);
     half ring = 0, mass = 0;
     half3 darkest = MS_Sample(uv);
@@ -291,7 +291,7 @@ half3 MangaStylizeSprite(float2 uv)
     [unroll] for (int i = 0; i < 8; i++)
     {
         float a = i * 0.7854;
-        minAlpha = min(minAlpha, MS_Alpha(uv + float2(cos(a), sin(a)) * max(_ContourWidth, 1.5 * MS_PixelScale) * texel));
+        minAlpha = min(minAlpha, MS_Alpha(uv + float2(cos(a), sin(a)) * max(_ContourWidth, _MinLinePixels * MS_PixelScale) * texel));
     }
     half contour = 1 - smoothstep(0.3, 0.7, minAlpha);
     color = lerp(color, half3(0.04, 0.04, 0.05), contour);

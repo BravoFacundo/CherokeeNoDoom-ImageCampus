@@ -30,6 +30,7 @@ Shader "Manga/UISprite"
         _InkTaper ("Ink Taper", Range(0, 1)) = 0.8
         _InkDarkness ("Ink Darkness", Range(0, 1)) = 0.65
         _ContourWidth ("Outer Contour Width (texels)", Range(0, 12)) = 6
+        _MinLinePixels ("Min Line Width On Screen (px)", Range(1, 6)) = 1.5
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -72,7 +73,7 @@ Shader "Manga/UISprite"
             SAMPLER(sampler_MainTex);
             half4 _Color;
             float4 _ClipRect;
-            float _HighlightThreshold, _HighlightOnWhite, _HighlightLineLimit, _HighlightMaxV, _ToWhiteHue, _ToWhiteRange, _ToWhiteAmount, _KuwaharaRadius, _SkinRecolor, _InkTaper, _SkinHue, _AccentHue, _AccentRange, _DeepenValue, _ShadowStrength;
+            float _MinLinePixels, _HighlightThreshold, _HighlightOnWhite, _HighlightLineLimit, _HighlightMaxV, _ToWhiteHue, _ToWhiteRange, _ToWhiteAmount, _KuwaharaRadius, _SkinRecolor, _InkTaper, _SkinHue, _AccentHue, _AccentRange, _DeepenValue, _ShadowStrength;
             float _HatchSpacing, _HatchAngle, _HatchStrength, _HighlightStrength, _InkMinWidth, _InkDarkness, _ContourWidth;
 
             #include "MangaSpriteStylize.hlsl"
